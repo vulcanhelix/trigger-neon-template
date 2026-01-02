@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+dist/
+
+# Generated
+generated/
+
+# Environment
+.env
+.env.local
+*.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Trigger.dev
+.trigger/
+
+# Prisma
+prisma/migrations/

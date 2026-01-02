@@ -1,0 +1,29 @@
+{
+  "name": "trigger-neon-template",
+  "version": "1.0.0",
+  "description": "Starter template for Trigger.dev + Neon PostgreSQL + Prisma projects",
+  "type": "module",
+  "scripts": {
+    "dev": "npx trigger.dev@latest dev",
+    "deploy": "npx trigger.dev@latest deploy",
+    "db:pull": "npx prisma db pull",
+    "db:push": "npx prisma db push",
+    "db:generate": "npx prisma generate",
+    "db:studio": "npx prisma studio",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@trigger.dev/sdk": "^3.0.0",
+    "@prisma/client": "^7.0.0",
+    "pg": "^8.11.0"
+  },
+  "devDependencies": {
+    "@trigger.dev/build": "^3.0.0",
+    "prisma": "^7.0.0",
+    "typescript": "^5.0.0",
+    "dotenv": "^16.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

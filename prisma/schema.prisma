@@ -1,0 +1,83 @@
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../generated/prisma"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ===========================================
+// SHARED TABLES (used by all projects)
+// ===========================================
+
+// Companies - deduplicated by domain
+model Company {
+  id            String   @id @default(uuid())
+  domain        String   @unique @db.VarChar(255)
+  name          String   @db.VarChar(255)
+  employee_count Int?
+  industry      String?  @db.VarChar(100)
+  linkedin_url  String?
+  funding_stage String?  @db.VarChar(50)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+  Lead          Lead[]
+
+  @@index([domain])
+}
+
+// Leads/Contacts - deduplicated by email
+model Lead {
+  id           String    @id @default(uuid())
+  company_id   String
+  email        String?   @unique @db.VarChar(255)
+  linkedin_url String?
+  first_name   String    @db.VarChar(100)
+  last_name    String    @db.VarChar(100)
+  title        String    @db.VarChar(255)
+  seniority    String?   @db.VarChar(50)
+  created_at   DateTime  @default(now())
+  updated_at   DateTime  @updatedAt
+  Company      Company   @relation(fields: [company_id], references: [id])
+  LeadSource   LeadSource[]
+
+  @@index([company_id])
+  @@index([email])
+}
+
+// Track which workflow/project discovered each lead
+model LeadSource {
+  id            String   @id @default(uuid())
+  lead_id       String
+  workflow_name String   @db.VarChar(100)  // e.g. "upwork-scraper", "linkedin-outreach"
+  source_url    String?                     // e.g. Upwork job URL
+  source_type   String   @db.VarChar(50)   // "upwork_job", "linkedin", "producthunt"
+  confidence    Float    @default(0)
+  metadata      Json?
+  created_at    DateTime @default(now())
+  Lead          Lead     @relation(fields: [lead_id], references: [id])
+
+  @@unique([lead_id, workflow_name, source_url])
+  @@index([lead_id])
+  @@index([workflow_name])
+}
+
+// ===========================================
+// PROJECT-SPECIFIC TABLES (add your own below)
+// ===========================================
+
+// Example: Workflow runs
+model WorkflowRun {
+  id             String    @id @default(uuid())
+  workflow_name  String    @db.VarChar(100)
+  status         String    @default("RUNNING")
+  items_processed Int      @default(0)
+  error_message  String?
+  started_at     DateTime  @default(now())
+  completed_at   DateTime?
+
+  @@index([workflow_name])
+  @@index([status])
+}
